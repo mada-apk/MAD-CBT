@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title><?= appName ?></title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <?!= include('Styles'); ?>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+  <div id="gas-app" class="max-w-7xl mx-auto p-4 md:p-6">
+    <?!= include('Components'); ?>
+    <main id="gas-view-root" class="mt-6">
+      <?!= include('Login'); ?>
+    </main>
+  </div>
+  <?!= include('Scripts'); ?>
+</body>
+</html>

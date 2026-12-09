@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MAD CBT – Smart Learning &amp; Examination System</title>
+  <style>
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      overflow: hidden !important;
+      background: #f8fafc !important;
+    }
+
+    /* Sembunyikan seluruh elemen iklan bawaan XtGem & jaringan iklan umum */
+    [id^="xt_"],
+    [class^="xt_"],
+    [id*="xtgem"],
+    [class*="xtgem"],
+    .xt_ad,
+    .xtgem-ad,
+    .xtgem_footer,
+    #xt_ad,
+    #xt_footer,
+    ins.adsbygoogle,
+    [id^="google_ads"],
+    [id^="aswift_"],
+    [id*="ad-banner"],
+    [class*="ad-banner"],
+    [class*="adsbox"],
+    iframe[src*="googlesyndication"],
+    iframe[src*="doubleclick"],
+    iframe[src*="adnxs"],
+    iframe[src*="popads"],
+    iframe[src*="propeller"],
+    a[href*="xtgem.com/"] {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      width: 0 !important;
+      height: 0 !important;
+      pointer-events: none !important;
+      position: absolute !important;
+      left: -9999px !important;
+    }
+
+    /* Pastikan hanya kontainer utama MAD CBT yang tampil penuh layar */
+    body > *:not(#mad-cbt-shell):not(script):not(style) {
+      display: none !important;
+      visibility: hidden !important;
+      height: 0 !important;
+      overflow: hidden !important;
+    }
+
+    #mad-cbt-shell {
+      position: fixed !important;
+      inset: 0 !important;
+      top: 0 !important;
+      left: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      z-index: 2147483647 !important;
+      background: #f8fafc !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      display: block !important;
+    }
+
+    #mad-cbt-app-frame {
+      width: 100% !important;
+      height: 100% !important;
+      border: 0 !important;
+      display: block !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="mad-cbt-shell">
+    <!-- GANTI link di dalam src="..." dengan Link Web App / Link .../exec Google Apps Script Anda -->
+    <iframe
+      id="mad-cbt-app-frame"
+      src="TEMPEL_LINK_EXEC_ANDA_DI_SINI"
+      title="MAD CBT"
+      allow="fullscreen; clipboard-write"
+      allowfullscreen
+    ></iframe>
+  </div>
+
+  <script>
+    (function () {
+      var AD_SELECTORS = [
+        '[id^="xt_"]',
+        '[class^="xt_"]',
+        '[id*="xtgem"]',
+        '[class*="xtgem"]',
+        'ins.adsbygoogle',
+        '[id^="google_ads"]',
+        '[id^="aswift_"]',
+        'iframe[src*="googlesyndication"]',
+        'iframe[src*="doubleclick"]',
+        'iframe[src*="adnxs"]',
+        'iframe[src*="popads"]',
+        'iframe[src*="propeller"]',
+        '[class*="ad-banner"]',
+        '[class*="adsbox"]'
+      ].join(',');
+
+      function removeXtgemAds() {
+        try {
+          var shell = document.getElementById('mad-cbt-shell');
+          if (document.body) {
+            var children = Array.prototype.slice.call(document.body.children);
+            children.forEach(function (el) {
+              if (!el || el === shell || el.tagName === 'SCRIPT' || el.tagName === 'STYLE') return;
+              el.style.setProperty('display', 'none', 'important');
+              if (el.parentNode) el.parentNode.removeChild(el);
+            });
+          }
+
+          var ads = document.querySelectorAll(AD_SELECTORS);
+          for (var i = 0; i < ads.length; i++) {
+            var ad = ads[i];
+            if (!ad || ad.id === 'mad-cbt-shell' || ad.id === 'mad-cbt-app-frame') continue;
+            if (shell && shell.contains(ad)) continue;
+            ad.style.setProperty('display', 'none', 'important');
+            if (ad.parentNode) ad.parentNode.removeChild(ad);
+          }
+
+          // Pindahkan kontainer utama ke akhir body jika XtGem menyisipkan wrapper di atasnya
+          if (shell && document.body && document.body.lastElementChild !== shell) {
+            document.body.appendChild(shell);
+          }
+        } catch (e) {
+          // Abaikan error DOM lintas node
+        }
+      }
+
+      // Blokir popup window.open dari skrip iklan bawaan
+      try {
+        window.open = function () { return null; };
+      } catch (e) {}
+
+      removeXtgemAds();
+      if (document.addEventListener) {
+        document.addEventListener('DOMContentLoaded', removeXtgemAds);
+      }
+
+      if (typeof MutationObserver !== 'undefined' && document.documentElement) {
+        var observer = new MutationObserver(function () {
+          removeXtgemAds();
+        });
+        observer.observe(document.documentElement, { childList: true, subtree: true });
+      }
+
+      setInterval(removeXtgemAds, 1200);
+    })();
+  </script>
+</body>
+</html>

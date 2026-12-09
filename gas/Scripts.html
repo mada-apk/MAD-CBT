@@ -1,0 +1,79 @@
+<script>
+  var MAD_SESSION = { token: '', user: null };
+
+  function callGas(action, payload) {
+    return new Promise(function(resolve, reject) {
+      google.script.run
+        .withSuccessHandler(function(res) { resolve(res); })
+        .withFailureHandler(function(err) { reject(err); })
+        .apiDispatch(MAD_SESSION.token, action, payload || {});
+    });
+  }
+
+  function toggleGasAuthMode(showClaim) {
+    var claimBox = document.getElementById('gas-claim-box');
+    var loginBox = document.getElementById('gas-login-box');
+    if (!claimBox || !loginBox) return;
+    if (showClaim) {
+      claimBox.classList.remove('hidden');
+      loginBox.classList.add('hidden');
+    } else {
+      claimBox.classList.add('hidden');
+      loginBox.classList.remove('hidden');
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    callGas('getBootstrapStatus').then(function(res) {
+      if (res && res.needsAdminSetup) {
+        toggleGasAuthMode(true);
+      }
+    }).catch(function() {});
+  });
+
+  function madClaimAdmin() {
+    var fullName = document.getElementById('gas-claim-name').value.trim();
+    var email = document.getElementById('gas-claim-email').value.trim();
+    var password = document.getElementById('gas-claim-password').value;
+    if (!fullName || !email || password.length < 6) {
+      Swal.fire('Data Belum Lengkap', 'Nama lengkap, email, dan password (minimal 6 karakter) wajib diisi.', 'warning');
+      return;
+    }
+    callGas('claimAdmin', { fullName: fullName, email: email, password: password }).then(function(res) {
+      if (!res.success) {
+        Swal.fire('Gagal Aktivasi', res.error || 'Tidak dapat mengaktifkan akun.', 'error');
+        return;
+      }
+      MAD_SESSION.token = res.token;
+      MAD_SESSION.user = res.user;
+      document.getElementById('gas-logout-btn').classList.remove('hidden');
+      toggleGasAuthMode(false);
+      callGas('getDashboardSummary').then(function() {
+        Swal.fire('Berhasil Diaktifkan', 'Akun Guru / Admin aktif: ' + res.user.fullName, 'success');
+      });
+    });
+  }
+
+  function madLogin() {
+    var mode = document.getElementById('gas-login-mode').value;
+    var id = document.getElementById('gas-login-id').value;
+    var secret = document.getElementById('gas-login-secret').value;
+    callGas('login', { loginMode: mode, identifier: id, secret: secret }).then(function(res) {
+      if (!res.success) {
+        Swal.fire('Gagal Masuk', res.error || 'Periksa kredensial Anda', 'error');
+        return;
+      }
+      MAD_SESSION.token = res.token;
+      MAD_SESSION.user = res.user;
+      document.getElementById('gas-logout-btn').classList.remove('hidden');
+      callGas('getDashboardSummary').then(function() {
+        Swal.fire('Berhasil Masuk', 'Selamat datang, ' + res.user.fullName, 'success');
+      });
+    });
+  }
+
+  function madLogout() {
+    MAD_SESSION = { token: '', user: null };
+    location.reload();
+  }
+</script>

@@ -1,0 +1,6 @@
+{
+  "name": "MAD CBT – Smart Learning & Examination System",
+  "description": "Aplikasi pembelajaran adaptif dan ujian CBT berbasis dokumen untuk semua jenjang pendidikan (PAUD/TK, SD/MI, SMP/MTs, SMA/MA/SMK, dan Umum) dengan analisis diagnostik kesulitan belajar, monitoring langsung, kartu ujian QR, dan modul ekspor Google Apps Script.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
